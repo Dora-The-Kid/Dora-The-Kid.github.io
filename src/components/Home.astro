@@ -32,11 +32,9 @@ const copy = chinese ? {
   keywords: '关键词',
   clear: '清除',
   empty: '没有找到匹配的文章。',
-  noArticles: '文章将在这里更新。',
   featured: '最新',
   preview: '示例文章',
   notes: '随想 · 短札',
-  noNotes: '随想将在这里更新。',
 } : {
   aboutJump: 'Jump to About',
   about: 'About',
@@ -48,11 +46,9 @@ const copy = chinese ? {
   keywords: 'Tags',
   clear: 'Clear',
   empty: 'No essays match your search.',
-  noArticles: 'New essays will appear here.',
   featured: 'Latest',
   preview: 'Sample essay',
   notes: 'Field notes',
-  noNotes: 'New notes will appear here.',
 };
 const noteCards = await Promise.all(notes.map((note) => render(note)));
 
@@ -101,7 +97,7 @@ const shortDate = new Intl.DateTimeFormat(chinese ? 'zh-CN' : 'en-US', {
         <h2 id="home-essays-title">{copy.essays}</h2>
       </div>
       <div class="home-section__content" id="search" data-essay-index data-lang={lang}>
-        {articles.length > 0 ? (
+        {articles.length > 0 && (
           <>
             <div class="essay-search" role="search" data-essay-search hidden>
               <label class="essay-search__label" for="essay-query">{copy.search}</label>
@@ -152,7 +148,7 @@ const shortDate = new Intl.DateTimeFormat(chinese ? 'zh-CN' : 'en-US', {
             </ol>
             <p class="essay-empty" data-essay-empty hidden>{copy.empty}</p>
           </>
-        ) : <p class="essay-empty">{copy.noArticles}</p>}
+        )}
       </div>
     </section>
 
@@ -162,11 +158,11 @@ const shortDate = new Intl.DateTimeFormat(chinese ? 'zh-CN' : 'en-US', {
         <h2 id="home-notes-title">{copy.notes}</h2>
       </div>
       <div class="home-section__content home-notes">
-        {noteCards.length ? (
+        {noteCards.length > 0 && (
           <ul class="home-notes__strip" tabindex="0" aria-label={copy.notes}>
             {noteCards.map(({ Content }) => <li><Content /></li>)}
           </ul>
-        ) : <p>{copy.noNotes}</p>}
+        )}
       </div>
     </section>
   </div>

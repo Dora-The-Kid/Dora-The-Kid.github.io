@@ -365,12 +365,6 @@
   padding-top: 0.875rem;
 }
 
-.home-notes > p {
-  margin: 0;
-  color: var(--muted);
-  letter-spacing: 0.06em;
-}
-
 .home-notes__strip {
   display: flex;
   direction: rtl;
