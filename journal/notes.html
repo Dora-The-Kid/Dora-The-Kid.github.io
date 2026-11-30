@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="任毅的随想页面，收录简短的想法和阅读笔记。">
+  <title>随想 · 任毅</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" hreflang="zh-CN" href="notes.html">
+  <link rel="alternate" hreflang="en" href="en/notes.html">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner page-width">
+      <a class="wordmark" href="index.html"><span class="seal" aria-hidden="true">任</span><span>任毅 <span class="wordmark-en" lang="en">Yi Ren</span></span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="index.html#essays">长文</a>
+        <a href="notes.html" aria-current="page">随想</a>
+        <a href="archive.html">索引</a>
+        <a href="index.html#about">关于</a>
+        <span class="language-picker">
+          <span aria-current="true">中</span>
+          <a class="language-switch" href="en/notes.html" lang="en" hreflang="en" aria-label="查看英文版随想">EN</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="catalog-page page-width notes-page" id="main-content">
+    <header class="catalog-heading">
+      <h1>随想</h1>
+    </header>
+
+    <article class="note-entry" id="model-experiment" aria-labelledby="model-experiment-title">
+      <p class="entry-meta">排版示例</p>
+      <h2 id="model-experiment-title">如果两个模型都能预测同一个结果，什么实验能区分它们？</h2>
+      <p>也许该找的，是一个让它们给出相反答案的实验。</p>
+      <ul class="entry-topics" aria-label="主题">
+        <li><a href="archive.html?q=%E6%A8%A1%E5%9E%8B">模型</a></li>
+        <li><a href="archive.html?q=%E5%AE%9E%E9%AA%8C">实验</a></li>
+      </ul>
+    </article>
+
+    <article class="note-entry" id="reading-figures" aria-labelledby="reading-figures-title">
+      <p class="entry-meta">排版示例</p>
+      <h2 id="reading-figures-title">读论文时，试着先用一句话写下它在解释什么。</h2>
+      <p>写完再翻回图表，看看哪张图最能支撑这句话。</p>
+      <ul class="entry-topics" aria-label="主题">
+        <li><a href="archive.html?q=%E9%98%85%E8%AF%BB">阅读</a></li>
+        <li><a href="archive.html?q=%E5%9B%BE%E8%A1%A8">图表</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner page-width">
+      <span>任毅 <span lang="en">Yi Ren</span></span>
+      <a href="index.html#about">关于</a>
+    </div>
+  </footer>
+
+  <script>
+    const noteLanguageLink = document.querySelector('.language-switch');
+    const alternateNotesPage = noteLanguageLink.getAttribute('href');
+    function updateNoteLanguageLink() {
+      const activeNote = document.getElementById(location.hash.slice(1));
+      const noteHash = activeNote?.classList.contains('note-entry') ? location.hash : '';
+      noteLanguageLink.setAttribute('href', alternateNotesPage + noteHash);
+    }
+    updateNoteLanguageLink();
+    window.addEventListener('hashchange', updateNoteLanguageLink);
+  </script>
+</body>
+</html>

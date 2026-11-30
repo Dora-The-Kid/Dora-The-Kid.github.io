@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Short ideas and reading notes on Yi Ren's personal site.">
+  <title>Notes · Yi Ren</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="zh-CN" href="../notes.html">
+  <link rel="alternate" hreflang="en" href="notes.html">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner page-width">
+      <a class="wordmark" href="index.html"><span class="seal" lang="zh-CN" aria-hidden="true">任</span><span><span lang="zh-CN">任毅</span> <span class="wordmark-en" lang="en">Yi Ren</span></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html#essays">Essays</a>
+        <a href="notes.html" aria-current="page">Notes</a>
+        <a href="archive.html">Index</a>
+        <a href="index.html#about">About</a>
+        <span class="language-picker">
+          <a class="language-switch" href="../notes.html" lang="zh-CN" hreflang="zh-CN" aria-label="Read notes in Chinese">中</a>
+          <span aria-current="true">EN</span>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="catalog-page page-width notes-page" id="main-content">
+    <header class="catalog-heading">
+      <h1>Notes</h1>
+    </header>
+
+    <article class="note-entry" id="model-experiment" aria-labelledby="model-experiment-title">
+      <p class="entry-meta">Sample note</p>
+      <h2 id="model-experiment-title">If two models predict the same outcome, what experiment could tell them apart?</h2>
+      <p>Perhaps the experiment to look for is one where the two models give opposite answers.</p>
+      <ul class="entry-topics" aria-label="Topics">
+        <li><a href="archive.html?q=models">Models</a></li>
+        <li><a href="archive.html?q=experiment">Experiment</a></li>
+      </ul>
+    </article>
+
+    <article class="note-entry" id="reading-figures" aria-labelledby="reading-figures-title">
+      <p class="entry-meta">Sample note</p>
+      <h2 id="reading-figures-title">When reading a paper, try writing down what it explains in one sentence.</h2>
+      <p>Then turn back to the figures. Which one gives you the strongest evidence for that sentence?</p>
+      <ul class="entry-topics" aria-label="Topics">
+        <li><a href="archive.html?q=reading">Reading</a></li>
+        <li><a href="archive.html?q=figures">Figures</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner page-width">
+      <span><span lang="zh-CN">任毅</span> Yi Ren</span>
+      <a href="index.html#about">About</a>
+    </div>
+  </footer>
+
+  <script>
+    const noteLanguageLink = document.querySelector('.language-switch');
+    const alternateNotesPage = noteLanguageLink.getAttribute('href');
+    function updateNoteLanguageLink() {
+      const activeNote = document.getElementById(location.hash.slice(1));
+      const noteHash = activeNote?.classList.contains('note-entry') ? location.hash : '';
+      noteLanguageLink.setAttribute('href', alternateNotesPage + noteHash);
+    }
+    updateNoteLanguageLink();
+    window.addEventListener('hashchange', updateNoteLanguageLink);
+  </script>
+</body>
+</html>

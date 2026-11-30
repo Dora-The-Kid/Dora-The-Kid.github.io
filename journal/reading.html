@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="一篇用于预览长文排版和 LaTeX 公式的示例。">
+  <title>噪声为什么不总是坏事？ · 任毅</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" hreflang="zh-CN" href="reading.html">
+  <link rel="alternate" hreflang="en" href="en/reading.html">
+  <script>
+    window.MathJax = { tex: { inlineMath: { '[+]': [['$', '$']] } } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-chtml.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner page-width">
+      <a class="wordmark" href="index.html"><span class="seal" aria-hidden="true">任</span><span>任毅 <span class="wordmark-en" lang="en">Yi Ren</span></span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="index.html#essays">长文</a>
+        <a href="notes.html">随想</a>
+        <a href="archive.html">索引</a>
+        <a href="index.html#about">关于</a>
+        <span class="language-picker">
+          <span aria-current="true">中</span>
+          <a class="language-switch" href="en/reading.html" lang="en" hreflang="en" aria-label="阅读这篇文章的英文版">EN</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="reading-page page-width" id="main-content">
+    <a class="reading-back text-link" href="index.html#essays">返回文章列表</a>
+    <article aria-labelledby="article-title">
+      <header class="reading-header">
+        <h1 id="article-title">噪声为什么不总是坏事？</h1>
+        <p class="reading-meta"><span class="eyebrow">排版示例</span> <a href="archive.html?q=%E5%99%AA%E5%A3%B0">噪声</a> <a href="archive.html?q=%E6%A8%A1%E5%9E%8B">模型</a></p>
+        <p>从一个简单的阈值模型，看随机扰动如何帮助一个原本太弱的信号被看见。</p>
+      </header>
+      <hr class="reading-divider">
+
+      <div class="reading-body">
+        <p>想象一个只会回答「是」或「否」的检测器。只要输入没超过阈值 $\theta$，它就保持沉默。一个再规律不过的弱信号，也可能一次都触发不了它。</p>
+
+        <h2>随机扰动能带来什么？</h2>
+        <p>假设观测值是信号 \(s(t)\) 加上一点噪声 \(\varepsilon(t)\)。如果噪声服从零均值、标准差为 \(\sigma\) 的正态分布，检测器在时间 \(t\) 的触发概率如下。</p>
+
+        <div class="math-display" tabindex="0" role="region" aria-label="检测器触发概率公式">
+          $$
+            \Pr\!\bigl(s(t) + \varepsilon(t) > \theta\bigr)
+            = 1 - \Phi\!\left(\frac{\theta - s(t)}{\sigma}\right).
+          $$
+        </div>
+
+        <p>这里的 \(\Phi\) 是标准正态分布的累积分布函数。当信号靠近阈值时，触发概率会升高。于是，原来完全沉默的检测器，其输出开始带有一点关于信号的线索。</p>
+
+        <p>噪声过大时，输出又会越来越难区分信号的高低。同样是随机性，它在不同强度下可以产生相反的效果。</p>
+
+        <p><a class="text-link" href="index.html#essays">返回文章列表</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner page-width">
+      <span>任毅 <span lang="en">Yi Ren</span></span>
+      <a href="index.html#about">关于</a>
+    </div>
+  </footer>
+</body>
+</html>
