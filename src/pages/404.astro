@@ -1,0 +1,19 @@
+---
+import Site from '../layouts/Site.astro';
+---
+
+<Site lang="zh" title="找不到页面" translations={{ zh: '/', en: '/en/' }}>
+  <main id="main-content" class="not-found" tabindex="-1">
+    <h1>找不到页面</h1>
+    <p lang="en">Page not found.</p>
+    <p><a href="/">中文首页</a> · <a href="/en/" lang="en">English home</a></p>
+  </main>
+</Site>
+
+<style>
+  .not-found {
+    max-inline-size: 61.25rem;
+    margin-inline: auto;
+    padding: 5rem 1.25rem;
+  }
+</style>
