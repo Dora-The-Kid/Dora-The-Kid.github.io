@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Home from './Home.astro';
+import Site from '../layouts/Site.astro';
+import { getArticles } from '../lib/articles';
+import { articlePath, type Language } from '../lib/site';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const [entries, noteEntries] = await Promise.all([
+  getArticles(lang),
+  getCollection(lang === 'zh' ? 'zhNotes' : 'enNotes'),
+]);
+const articles = entries.map(({ id, data }) => ({
+  title: data.title,
+  description: data.description,
+  href: articlePath(lang, id),
+  date: data.date,
+  tags: data.tags,
+  readingMinutes: data.minutes,
+  preview: data.demo,
+}));
+const publishedNotes = noteEntries.filter(({ data }) => !data.demo);
+const notes = (publishedNotes.length ? publishedNotes : noteEntries).sort((a, b) => {
+  const firstDate = a.data.date?.getTime() ?? -Infinity;
+  const secondDate = b.data.date?.getTime() ?? -Infinity;
+  return firstDate === secondDate ? a.id.localeCompare(b.id) : secondDate - firstDate;
+});
+---
+
+<Site lang={lang} translations={{ zh: '/', en: '/en/' }}>
+  <Home lang={lang} articles={articles} notes={notes} />
+</Site>

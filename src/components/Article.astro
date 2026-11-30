@@ -1,0 +1,266 @@
+---
+import type { MarkdownHeading } from 'astro';
+import '../styles/article.css';
+
+interface ArticleLink {
+  title: string;
+  href: string;
+}
+
+interface Props {
+  lang: 'zh' | 'en';
+  entry: {
+    title: string;
+    description: string;
+    date: Date;
+    category: string;
+    tags: string[];
+    minutes: number;
+    demo: boolean;
+  };
+  headings: MarkdownHeading[];
+  archiveHref: string;
+  feedHref: string;
+  previous?: ArticleLink;
+  next?: ArticleLink;
+}
+
+const { lang, entry, headings, archiveHref, feedHref, previous, next } = Astro.props;
+const words = lang === 'zh' ? {
+  intro: '开篇', toc: '目录', settings: '阅读设置', size: '字号', theme: '主题', demo: '设计样稿',
+  sizes: [['small', '小', '较小字号'], ['normal', '中', '标准字号'], ['large', '大', '较大字号']],
+  themes: [['light', '浅', '浅色主题'], ['paper', '纸', '暖纸主题'], ['dark', '夜', '夜间主题']],
+  readingTime: `约 ${entry.minutes} 分钟`, subscribe: '订阅更新',
+  subscribeText: '使用 RSS 阅读器接收新文章，或在索引中浏览其他内容。',
+  rss: 'RSS 订阅', archive: '浏览索引', top: '返回顶部', copy: '复制', copied: '已复制',
+  copyError: '复制失败', previous: '上一篇', next: '下一篇', adjacent: '相邻文章',
+} : {
+  intro: 'Introduction', toc: 'Contents', settings: 'Reading settings', size: 'Type size', theme: 'Theme', demo: 'Design sample',
+  sizes: [['small', 'A', 'Smaller type'], ['normal', 'A', 'Standard type'], ['large', 'A', 'Larger type']],
+  themes: [['light', 'Day', 'Light theme'], ['paper', 'Paper', 'Warm paper theme'], ['dark', 'Night', 'Dark theme']],
+  readingTime: `${entry.minutes} min read`, subscribe: 'Follow along',
+  subscribeText: 'Follow via RSS to receive new essays, or browse the index for other writing.',
+  rss: 'Subscribe via RSS', archive: 'Browse the index', top: 'Back to top', copy: 'Copy', copied: 'Copied',
+  copyError: 'Copy failed', previous: 'Previous', next: 'Next', adjacent: 'Adjacent articles',
+};
+
+const sections = [
+  { slug: 'article-intro', text: words.intro },
+  ...headings.filter(({ depth }) => depth === 2),
+];
+const [archivePath, archiveAnchor] = archiveHref.split('#');
+const tagHref = (tag: string) => `${archivePath}?tag=${encodeURIComponent(tag)}${archiveAnchor ? `#${archiveAnchor}` : ''}`;
+
+const day = entry.date.toISOString().slice(0, 10);
+const displayDate = new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en', {
+  dateStyle: 'long', timeZone: 'UTC',
+}).format(entry.date);
+const numerals = '〇一二三四五六七八九';
+const chineseNumber = (value: number) => {
+  if (value < 10) return numerals[value];
+  const tens = Math.floor(value / 10);
+  const units = value % 10;
+  return `${tens > 1 ? numerals[tens] : ''}十${units ? numerals[units] : ''}`;
+};
+const writtenDate = lang === 'zh'
+  ? `${day.slice(0, 4).replace(/\d/g, (digit) => numerals[Number(digit)])}年${chineseNumber(entry.date.getUTCMonth() + 1)}月${chineseNumber(entry.date.getUTCDate())}日`
+  : displayDate;
+---
+
+<main id="main-content" tabindex="-1">
+  <article
+    class="article-page"
+    id="article-top"
+    data-article
+    data-copy={words.copy}
+    data-copied={words.copied}
+    data-copy-error={words.copyError}
+  >
+    <div class="article-progress" data-reading-progress aria-hidden="true"></div>
+
+    <header class="article-heading article-grid">
+      <time class="article-date" datetime={day} aria-label={displayDate}>{writtenDate}</time>
+      <div class="article-heading-copy">
+        <p class="article-kicker">
+          <span>{entry.category}</span>
+          {entry.demo && <span>{words.demo}</span>}
+        </p>
+        <h1 class="article-title">{entry.title}</h1>
+        <p class="article-description">{entry.description}</p>
+        <div class="article-metadata">
+          <span class="article-dash" aria-hidden="true"></span>
+          <span>{words.readingTime}</span>
+          {entry.tags.map((tag) => <a href={tagHref(tag)}>#{tag}</a>)}
+        </div>
+      </div>
+    </header>
+
+    <div class="article-body article-grid">
+      <aside class="article-sidebar">
+        <nav class="article-toc" aria-label={words.toc}>
+          <p class="article-label">{words.toc}</p>
+          <ol>
+            {sections.map(({ slug, text }, index) => (
+              <li>
+                <a href={`#${slug}`} aria-current={index === 0 ? 'location' : undefined} data-section-link={slug}>
+                  {index > 0 && <span class="article-toc-number" aria-hidden="true">{String(index).padStart(2, '0')}</span>}
+                  <span>{text}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div class="article-settings" data-reading-settings hidden role="group" aria-label={words.settings}>
+          <fieldset>
+            <legend class="article-label">{words.size}</legend>
+            <div class="article-options">
+              {words.sizes.map(([size, label, aria]) => (
+                <button type="button" data-text-size={size} aria-label={aria} aria-pressed={size === 'normal'}>{label}</button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="article-label">{words.theme}</legend>
+            <div class="article-options">
+              {words.themes.map(([theme, label, aria]) => (
+                <button type="button" data-reading-theme={theme} aria-label={aria} aria-pressed={theme === 'light'}>{label}</button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+      </aside>
+
+      <div class="article-content">
+        <div class="article-prose" id="article-intro">
+          <slot />
+        </div>
+
+        <section class="article-subscribe">
+          <h2>{words.subscribe}</h2>
+          <p>{words.subscribeText}</p>
+          <div class="article-actions">
+            <a class="article-action article-action-filled" href={feedHref}>{words.rss}</a>
+            <a class="article-action" href={archiveHref}>{words.archive}</a>
+            <a class="article-back-to-top" href="#article-top">{words.top}</a>
+          </div>
+        </section>
+
+        {(previous || next) && (
+          <nav class="article-neighbors" aria-label={words.adjacent}>
+            {previous && <a href={previous.href}><span class="article-label">{words.previous}</span>{previous.title}</a>}
+            {next && <a class="article-neighbor-next" href={next.href}><span class="article-label">{words.next}</span>{next.title}</a>}
+          </nav>
+        )}
+      </div>
+    </div>
+  </article>
+</main>
+
+<script>
+  const article = document.querySelector<HTMLElement>('[data-article]');
+
+  if (article) {
+    const settings = article.querySelector<HTMLElement>('[data-reading-settings]');
+    const sizes = [...article.querySelectorAll<HTMLButtonElement>('[data-text-size]')];
+    const themes = [...article.querySelectorAll<HTMLButtonElement>('[data-reading-theme]')];
+    const progress = article.querySelector<HTMLElement>('[data-reading-progress]');
+    const sections = [...article.querySelectorAll<HTMLAnchorElement>('[data-section-link]')].map((link) => ({
+      link,
+      section: document.getElementById(link.dataset.sectionLink ?? ''),
+    }));
+
+    function updateSize(size: string) {
+      if (!article) return;
+      article.dataset.articleSize = size;
+      for (const button of sizes) {
+        button.setAttribute('aria-pressed', String(button.dataset.textSize === size));
+      }
+      queueReadingUpdate();
+    }
+
+    function updateThemeControls() {
+      const theme = document.documentElement.dataset.theme ?? 'light';
+      for (const button of themes) {
+        button.setAttribute('aria-pressed', String(button.dataset.readingTheme === theme));
+      }
+    }
+
+    let readingFrame = 0;
+    let currentLink = sections[0]?.link;
+    function queueReadingUpdate() {
+      if (readingFrame) return;
+      readingFrame = requestAnimationFrame(() => {
+        readingFrame = 0;
+        const totalScroll = document.documentElement.scrollHeight - innerHeight;
+        const scrollFraction = totalScroll > 0 ? Math.min(1, Math.max(0, scrollY / totalScroll)) : 0;
+        if (progress) progress.style.transform = `scaleX(${scrollFraction})`;
+
+        let activeLink = sections[0]?.link;
+        for (const { link, section } of sections) {
+          if (section && section.getBoundingClientRect().top <= 160) activeLink = link;
+        }
+        if (currentLink !== activeLink) {
+          currentLink?.removeAttribute('aria-current');
+          activeLink?.setAttribute('aria-current', 'location');
+          currentLink = activeLink;
+        }
+      });
+    }
+
+    let savedSize = 'normal';
+    try {
+      const preference = localStorage.getItem('article-text-size');
+      if (sizes.some((button) => button.dataset.textSize === preference) && preference) savedSize = preference;
+    } catch {
+      // Reading controls still work when the browser disables local storage.
+    }
+    updateSize(savedSize);
+    updateThemeControls();
+    if (settings) settings.hidden = false;
+
+    for (const button of sizes) {
+      button.addEventListener('click', () => {
+        const size = button.dataset.textSize ?? 'normal';
+        updateSize(size);
+        try { localStorage.setItem('article-text-size', size); } catch { /* The current page already reflects the choice. */ }
+      });
+    }
+    for (const button of themes) {
+      button.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('site-theme-request', { detail: button.dataset.readingTheme }));
+      });
+    }
+    window.addEventListener('site-theme-change', updateThemeControls);
+    window.addEventListener('scroll', queueReadingUpdate, { passive: true });
+    window.addEventListener('resize', queueReadingUpdate);
+    document.fonts.ready.then(queueReadingUpdate);
+
+    for (const figure of article.querySelectorAll<HTMLElement>('.article-code')) {
+      const caption = figure.querySelector('figcaption');
+      const code = figure.querySelector('pre code');
+      if (!caption || !code) continue;
+
+      const copyButton = document.createElement('button');
+      copyButton.type = 'button';
+      const label = article.dataset.copy ?? 'Copy';
+      const copied = article.dataset.copied ?? 'Copied';
+      const error = article.dataset.copyError ?? 'Copy failed';
+      copyButton.textContent = label;
+      copyButton.setAttribute('aria-live', 'polite');
+      caption.append(copyButton);
+
+      let copyTimer = 0;
+      copyButton.addEventListener('click', async () => {
+        window.clearTimeout(copyTimer);
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? '');
+          copyButton.textContent = copied;
+        } catch {
+          copyButton.textContent = error;
+        }
+        copyTimer = window.setTimeout(() => { copyButton.textContent = label; }, 1600);
+      });
+    }
+  }
+</script>

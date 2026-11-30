@@ -1,0 +1,258 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { siteText, type Language } from '../lib/site';
+import '../styles/home.css';
+
+interface HomeArticle {
+  title: string;
+  description: string;
+  href: string;
+  date: Date;
+  tags: string[];
+  readingMinutes: number;
+  preview: boolean;
+}
+
+interface Props {
+  lang: Language;
+  articles: HomeArticle[];
+  notes: CollectionEntry<'zhNotes' | 'enNotes'>[];
+}
+
+const { lang, articles, notes } = Astro.props;
+const chinese = lang === 'zh';
+const copy = chinese ? {
+  aboutJump: '跳转到关于',
+  about: '关于 · 自述',
+  intro: '我叫任毅。',
+  description: '我目前是 UTSW 的博士候选人，师从 Wenhao Zhang，研究方向是计算神经科学。我对 AI 的基本原理和 NeuroAI 感兴趣，也关注模型如何训练、生物如何学习。我期待看到新的模型架构。',
+  essays: '文章 · 长篇',
+  search: '搜索文章',
+  placeholder: '搜索标题、摘要或关键词…',
+  keywords: '关键词',
+  clear: '清除',
+  empty: '没有找到匹配的文章。',
+  noArticles: '文章将在这里更新。',
+  featured: '最新',
+  preview: '示例文章',
+  notes: '随想 · 短札',
+  noNotes: '随想将在这里更新。',
+} : {
+  aboutJump: 'Jump to About',
+  about: 'About',
+  intro: 'I’m Yi Ren.',
+  description: 'I’m a PhD candidate at UTSW studying computational neuroscience under the supervision of Wenhao Zhang. I’m interested in the principles behind AI, NeuroAI, how models are trained, and how biological systems learn. I’m excited to see new model architectures emerge.',
+  essays: 'Essays',
+  search: 'Search essays',
+  placeholder: 'Search titles, summaries, or tags…',
+  keywords: 'Tags',
+  clear: 'Clear',
+  empty: 'No essays match your search.',
+  noArticles: 'New essays will appear here.',
+  featured: 'Latest',
+  preview: 'Sample essay',
+  notes: 'Field notes',
+  noNotes: 'New notes will appear here.',
+};
+const noteCards = await Promise.all(notes.map((note) => render(note)));
+
+const tagCounts = new Map<string, number>();
+for (const article of articles) {
+  for (const tag of article.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()]
+  .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b, lang))
+  .map(([tag]) => tag);
+
+const fullDate = new Intl.DateTimeFormat(chinese ? 'zh-CN' : 'en-US', {
+  year: 'numeric', month: chinese ? '2-digit' : 'short', day: chinese ? '2-digit' : 'numeric', timeZone: 'UTC',
+});
+const shortDate = new Intl.DateTimeFormat(chinese ? 'zh-CN' : 'en-US', {
+  month: chinese ? '2-digit' : 'short', day: chinese ? '2-digit' : 'numeric', timeZone: 'UTC',
+});
+---
+
+<main id="main-content" tabindex="-1" class:list={['home', { 'home--en': !chinese }]}>
+  <section class="home-hero" aria-labelledby="home-title">
+    <h1 id="home-title">{siteText[lang].motto}</h1>
+    <a href="#about" class="home-hero__scroll" aria-label={copy.aboutJump} data-scroll-cue>
+      <span class="home-hero__ripple" aria-hidden="true"></span>
+      <span class="home-hero__ripple" aria-hidden="true"></span>
+    </a>
+  </section>
+
+  <div class="home-sections">
+    <section id="about" class="home-section" aria-labelledby="home-about-title">
+      <div class="home-section__label">
+        <span aria-hidden="true">{chinese ? '壹' : 'I'}</span>
+        <h2 id="home-about-title">{copy.about}</h2>
+      </div>
+      <div class="home-section__content home-about">
+        <p class="home-about__intro">{copy.intro}</p>
+        {copy.description && <p>{copy.description}</p>}
+      </div>
+    </section>
+
+    <section id="essays" class="home-section" aria-labelledby="home-essays-title">
+      <div class="home-section__label">
+        <span aria-hidden="true">{chinese ? '贰' : 'II'}</span>
+        <h2 id="home-essays-title">{copy.essays}</h2>
+      </div>
+      <div class="home-section__content" id="search" data-essay-index data-lang={lang}>
+        {articles.length > 0 ? (
+          <>
+            <div class="essay-search" role="search" data-essay-search hidden>
+              <label class="essay-search__label" for="essay-query">{copy.search}</label>
+              <div class="essay-search__field">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input id="essay-query" type="search" placeholder={copy.placeholder} aria-controls="article-index" data-essay-query />
+              </div>
+              {tags.length > 0 && (
+                <div class="essay-search__tags" role="group" aria-label={copy.keywords}>
+                  <span aria-hidden="true">{copy.keywords}</span>
+                  {tags.map((tag) => <button type="button" data-essay-tag={tag} aria-pressed="false">{tag}</button>)}
+                </div>
+              )}
+            </div>
+            <div class="essay-results" data-essay-results hidden>
+              <span role="status" data-essay-count></span>
+              <button type="button" data-essay-clear>{copy.clear}</button>
+            </div>
+            <ol id="article-index" class="essay-list" data-essay-list>
+              {articles.map((article, index) => (
+                <li
+                  class:list={['essay-list__entry', { 'essay-list__entry--featured': index === 0 }]}
+                  data-essay-entry
+                  data-tags={JSON.stringify(article.tags)}
+                  data-search-text={[article.title, article.description, ...article.tags].join(' ')}
+                >
+                  <a class="essay-link" href={article.href}>
+                    <span class="essay-link__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <span class="essay-link__label">
+                      {article.preview ? copy.preview : copy.featured}
+                      <time datetime={article.date.toISOString()}>{fullDate.format(article.date).replaceAll('/', '·')}</time>
+                    </span>
+                    <div class="essay-link__copy">
+                      <h3>{article.title}</h3>
+                      <p>{article.description}</p>
+                      {article.preview && <span class="essay-link__sample">{copy.preview}</span>}
+                    </div>
+                    <time class="essay-link__date" datetime={article.date.toISOString()}>{shortDate.format(article.date).replaceAll('/', '·')}</time>
+                    <span class="essay-link__read">
+                      {chinese ? `阅读全文 · 约 ${article.readingMinutes} 分钟` : `Read essay · ${article.readingMinutes} min`}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <p class="essay-empty" data-essay-empty hidden>{copy.empty}</p>
+          </>
+        ) : <p class="essay-empty">{copy.noArticles}</p>}
+      </div>
+    </section>
+
+    <section id="notes" class="home-section" aria-labelledby="home-notes-title">
+      <div class="home-section__label">
+        <span aria-hidden="true">{chinese ? '叁' : 'III'}</span>
+        <h2 id="home-notes-title">{copy.notes}</h2>
+      </div>
+      <div class="home-section__content home-notes">
+        {noteCards.length ? (
+          <ul class="home-notes__strip" tabindex="0" aria-label={copy.notes}>
+            {noteCards.map(({ Content }) => <li><Content /></li>)}
+          </ul>
+        ) : <p>{copy.noNotes}</p>}
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const scrollCue = document.querySelector('[data-scroll-cue]');
+  if (scrollCue && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry], observer) => {
+      if (entry.intersectionRatio < 1) return;
+      scrollCue.classList.add('is-rippling');
+      observer.disconnect();
+    }, { threshold: 1 });
+    observer.observe(scrollCue);
+  }
+
+  const index = document.querySelector<HTMLElement>('[data-essay-index]');
+  const search = index?.querySelector<HTMLElement>('[data-essay-search]');
+  const query = index?.querySelector<HTMLInputElement>('[data-essay-query]');
+  const results = index?.querySelector<HTMLElement>('[data-essay-results]');
+  const count = index?.querySelector<HTMLElement>('[data-essay-count]');
+  const clear = index?.querySelector<HTMLButtonElement>('[data-essay-clear]');
+  const list = index?.querySelector<HTMLOListElement>('[data-essay-list]');
+  const empty = index?.querySelector<HTMLElement>('[data-essay-empty]');
+
+  if (search && query && results && count && clear && list && empty) {
+    const chinese = index?.dataset.lang === 'zh';
+    const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase();
+    const entries = [...list.querySelectorAll<HTMLElement>('[data-essay-entry]')].map((entry) => ({
+      element: entry,
+      tags: JSON.parse(entry.dataset.tags ?? '[]') as string[],
+      text: normalize(entry.dataset.searchText ?? ''),
+    }));
+    const tagButtons = [...search.querySelectorAll<HTMLButtonElement>('[data-essay-tag]')];
+    const initialTag = new URL(location.href).searchParams.get('tag');
+    let selectedTag = tagButtons
+      .map((button) => button.dataset.essayTag)
+      .find((tag) => tag && initialTag && normalize(tag) === normalize(initialTag));
+
+    const updateTag = () => {
+      const url = new URL(location.href);
+      if (selectedTag) {
+        url.searchParams.set('tag', selectedTag);
+      } else {
+        url.searchParams.delete('tag');
+      }
+      history.replaceState(history.state, '', url);
+    };
+
+    const filter = () => {
+      const term = normalize(query.value).trim();
+      const active = Boolean(term || selectedTag);
+      let matches = 0;
+
+      for (const { element, tags, text } of entries) {
+        const match = (!selectedTag || tags.includes(selectedTag)) && text.includes(term);
+        element.hidden = !match;
+        if (match) matches++;
+      }
+
+      for (const button of tagButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.essayTag === selectedTag));
+      }
+
+      list.classList.toggle('essay-list--filtered', active);
+      results.hidden = !active;
+      empty.hidden = matches > 0;
+      count.textContent = chinese ? `找到 ${matches} 篇文章` : `${matches} ${matches === 1 ? 'essay' : 'essays'} found`;
+    };
+
+    query.addEventListener('input', filter);
+    for (const button of tagButtons) {
+      button.addEventListener('click', () => {
+        selectedTag = selectedTag === button.dataset.essayTag ? undefined : button.dataset.essayTag;
+        updateTag();
+        filter();
+      });
+    }
+    clear.addEventListener('click', () => {
+      query.value = '';
+      selectedTag = undefined;
+      updateTag();
+      query.focus();
+      filter();
+    });
+    search.hidden = false;
+    filter();
+  }
+</script>

@@ -1,0 +1,273 @@
+:root {
+  color-scheme: light;
+  --bg: #f8f7f3;
+  --fg: #1c1c1c;
+  --text: #2e2e2c;
+  --muted: #5f5f5a;
+  --rule: #dedcd5;
+  --chip: #d3d1ca;
+  --numeral: #8a877f;
+  --panel: #f1efe9;
+  --field: #fff;
+  --field-border: #1c1c1c;
+  --accent: var(--fg);
+  --font-body: 'Noto Serif SC', 'Songti SC', 'Noto Serif CJK SC', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --gutter: clamp(1rem, 3vw, 2rem);
+}
+
+:root[lang='en'] {
+  --font-body: Georgia, 'Noto Serif SC', 'Noto Serif CJK SC', serif;
+}
+
+:root[data-theme='paper'] {
+  --bg: #f2ede3;
+  --fg: #2a2722;
+  --text: #35312b;
+  --muted: #635d55;
+  --rule: #ddd5c7;
+  --chip: #d5cbb9;
+  --numeral: #8c857a;
+  --panel: #eae3d6;
+  --field: #f8f4eb;
+  --field-border: #635d55;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1d1c1a;
+  --fg: #e3dfd7;
+  --text: #cfcac1;
+  --muted: #97928a;
+  --rule: #34322e;
+  --chip: #45423d;
+  --numeral: #6f6b64;
+  --panel: #23221f;
+  --field: #242320;
+  --field-border: #5a5650;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 0;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 30;
+  inset: 0 auto auto 1rem;
+  transform: translateY(-150%);
+  padding: .5rem 1rem;
+  border: 1px solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.skip-link:focus {
+  transform: translateY(.5rem);
+}
+
+.site-header {
+  width: min(100%, 1180px);
+  margin-inline: auto;
+  padding: 1.625rem var(--gutter) 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 1.5rem;
+}
+
+.site-header a,
+.site-footer a {
+  text-decoration: none;
+}
+
+.site-header a:hover,
+.site-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.site-brand,
+.site-nav,
+.nav-pages,
+.nav-actions,
+.locale-links {
+  display: flex;
+  align-items: center;
+}
+
+.site-brand {
+  min-height: 44px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+
+.site-nav,
+.nav-pages,
+.nav-actions {
+  flex-wrap: wrap;
+}
+
+.site-nav {
+  gap: .25rem 1rem;
+  font-size: .9375rem;
+  letter-spacing: .08em;
+}
+
+.nav-pages {
+  gap: .125rem clamp(.875rem, 2vw, 1.5rem);
+}
+
+.nav-pages a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.nav-actions {
+  gap: .25rem .45rem;
+}
+
+.icon-link,
+.subscribe-link,
+.locale-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-link {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-link:hover {
+  color: var(--fg);
+}
+
+.icon-sun,
+[data-theme='dark'] .icon-moon {
+  display: none;
+}
+
+[data-theme='dark'] .icon-sun {
+  display: inline;
+}
+
+.subscribe-link {
+  min-height: 42px;
+  gap: .45rem;
+  padding: 0 .875rem;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  font-size: .8125rem;
+  white-space: nowrap;
+}
+
+.locale-links {
+  gap: 2px;
+  padding: 2px;
+  margin-inline-start: .25rem;
+  border: 1px solid var(--chip);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  letter-spacing: 0;
+}
+
+.locale-links a {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.locale-links a[aria-current='page'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.site-footer {
+  border-top: 1px solid var(--rule);
+}
+
+.site-footer > div,
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.site-footer > div {
+  width: min(100%, 980px);
+  margin-inline: auto;
+  padding: 3.5rem var(--gutter);
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.site-footer p {
+  margin: 0;
+  color: var(--text);
+  letter-spacing: .18em;
+}
+
+.footer-meta {
+  gap: .5rem 1.5rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  letter-spacing: .05em;
+}
+
+@media (max-width: 40rem) {
+  .site-header {
+    padding-top: .75rem;
+    gap: .25rem .75rem;
+  }
+
+  .site-nav {
+    gap: 0 .5rem;
+  }
+
+  .site-footer > div {
+    padding-block: 2rem;
+  }
+}
