@@ -53,7 +53,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .is-rippling .home-hero__ripple {
-    animation: home-hero-ripple 1.85s cubic-bezier(.2, .65, .25, 1) both;
+    animation: home-hero-ripple 1.85s cubic-bezier(.2, .65, .25, 1) infinite;
   }
 
   .is-rippling .home-hero__ripple + .home-hero__ripple {

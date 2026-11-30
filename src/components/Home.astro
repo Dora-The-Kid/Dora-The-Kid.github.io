@@ -171,11 +171,9 @@ const shortDate = new Intl.DateTimeFormat(chinese ? 'zh-CN' : 'en-US', {
 <script>
   const scrollCue = document.querySelector('[data-scroll-cue]');
   if (scrollCue && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry], observer) => {
-      if (entry.intersectionRatio < 1) return;
-      scrollCue.classList.add('is-rippling');
-      observer.disconnect();
-    }, { threshold: 1 });
+    const observer = new IntersectionObserver(([entry]) => {
+      scrollCue.classList.toggle('is-rippling', entry.isIntersecting);
+    });
     observer.observe(scrollCue);
   }
 
